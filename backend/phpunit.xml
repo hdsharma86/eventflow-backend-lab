@@ -32,5 +32,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="REDIS_LAB_DB" value="3" force="true"/>
+        <env name="REDIS_LAB_PREFIX" value="eventflow:test:" force="true"/>
     </php>
 </phpunit>

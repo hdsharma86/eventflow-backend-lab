@@ -179,6 +179,17 @@ return [
             'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
 
+        'lab' => [
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'database' => env('REDIS_LAB_DB', 2),
+            'prefix' => env('REDIS_LAB_PREFIX', 'eventflow:lab:'),
+            'timeout' => 2.0,
+            'read_timeout' => 2.0,
+        ],
+
     ],
 
 ];
