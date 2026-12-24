@@ -12,6 +12,7 @@ import {
 
 const Dashboard = () => import('../pages/Dashboard.vue');
 const Placeholder = () => import('../pages/Placeholder.vue');
+const RedisLab = () => import('../pages/RedisLab.vue');
 
 /*
 |--------------------------------------------------------------------------
@@ -73,7 +74,7 @@ const routes = [
     {
         path: '/redis',
         name: 'redis',
-        component: Placeholder,
+        component: RedisLab,
         meta: {
             title: 'Redis Lab',
             description:
