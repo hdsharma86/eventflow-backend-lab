@@ -52,7 +52,30 @@ The project is being developed incrementally, with practical experiments, automa
 
 ```mermaid
 flowchart TD
-    Browser[Vue.js Dashboard]
-    API[Laravel REST API]
-    Service[Application Service Layer]
-    MySQL[(
+    A["Vue.js Application"]
+    B["Laravel REST API"]
+    C[("MySQL")]
+    D[("Redis")]
+    E["Transactional Outbox"]
+    F["Apache Kafka"]
+    G["Inventory Consumer"]
+    H["Analytics Consumer"]
+    I["Notification Consumer"]
+    J["RabbitMQ"]
+    K["Background Workers"]
+    L["Email Notifications"]
+    M["Invoice Generation"]
+
+    A --> B
+    B --> C
+    B --> D
+    C --> E
+    E --> F
+    F --> G
+    F --> H
+    F --> I
+    I --> J
+    J --> K
+    K --> L
+    K --> M
+```
