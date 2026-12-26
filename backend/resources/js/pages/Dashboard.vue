@@ -1,4 +1,3 @@
-
 <script setup>
 import {
     ref,
@@ -11,6 +10,8 @@ import {
 
 import {
     CodeXml,
+    Container,
+    Terminal,
     Database,
     Layers,
     Workflow,
@@ -37,11 +38,25 @@ const REFRESH_INTERVAL = 30000;
 
 const serviceDefinitions = [
     {
+        key: 'docker',
+        title: 'Docker',
+        icon: Container,
+        color: 'blue',
+        description: 'Container environment detection',
+    },
+    {
         key: 'laravel',
         title: 'Laravel',
         icon: CodeXml,
         color: 'indigo',
         description: 'Application runtime',
+    },
+    {
+        key: 'node',
+        title: 'Node.js / Vite',
+        icon: Terminal,
+        color: 'green',
+        description: 'Frontend development server',
     },
     {
         key: 'mysql',
@@ -154,7 +169,9 @@ const services = computed(() => {
             ...definition,
             status,
             value: config.value,
-            statusLabel: config.label,
+            statusLabel: definition.key === 'docker' && status === 'online'
+                ? 'Container detected'
+                : config.label,
             variant: config.variant,
             latency: service?.latency_ms ?? null,
         };
@@ -430,11 +447,12 @@ onUnmounted(() => {
         <!-- Service health cards -->
         <section
             class="grid grid-cols-1 gap-4
-                   sm:grid-cols-2 xl:grid-cols-3
-                   2xl:grid-cols-6"
+                   sm:grid-cols-2 lg:grid-cols-3
+                   2xl:grid-cols-4"
         >
             <StatCard
                 v-for="service in services"
+                class="min-w-0 h-full"
                 :key="service.key"
                 :title="service.title"
                 :value="service.value"
@@ -451,6 +469,7 @@ onUnmounted(() => {
             />
 
             <StatCard
+                class="min-w-0 h-full"
                 title="Infrastructure"
                 :value="infrastructureStatus.value"
                 description="Operational services"
@@ -489,7 +508,7 @@ onUnmounted(() => {
                                text-sm text-brand-400"
                     >
                         <Monitor :size="19" />
-                        Vue.js Dashboard
+                        Vue.js / Vite
                     </div>
 
                     <ArrowDown
@@ -521,7 +540,7 @@ onUnmounted(() => {
                     >
                         <div
                             v-for="service in services.filter(
-                                item => item.key !== 'laravel'
+                                item => !['laravel', 'docker', 'node'].includes(item.key)
                             )"
                             :key="service.key"
                             class="flex flex-col items-center
@@ -549,7 +568,7 @@ onUnmounted(() => {
                     </div>
 
                     <p class="mt-6 text-center text-xs text-slate-500">
-                        Containerized local development environment
+                        Containerized local development environment. Docker status indicates environment detection, not Engine health.
                     </p>
                 </div>
             </section>
@@ -597,7 +616,7 @@ onUnmounted(() => {
             </h2>
 
             <p class="mt-1 text-xs text-slate-400">
-                Latest connectivity checks and response times
+                Latest connectivity checks and response times. Vite is required only for frontend development.
             </p>
 
             <div class="mt-5 overflow-x-auto">

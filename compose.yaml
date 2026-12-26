@@ -82,10 +82,58 @@ services:
 
     networks:
       - eventflow-network
+    
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: eventflow-rabbitmq
+    hostname: eventflow-rabbitmq
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT}:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST}
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    networks:
+      - eventflow-network
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  rabbitmq-worker:
+    image: eventflow-php:1.0
+    restart: unless-stopped
+    working_dir: /var/www/html
+
+    volumes:
+      - ./backend:/var/www/html
+
+    command: php labs/rabbitmq/consumer.php
+
+    depends_on:
+      - rabbitmq
+
+    deploy:
+      replicas: ${RABBITMQ_WORKERS:-3}
+
+    networks:
+      - eventflow-network
 
 volumes:
   mysql_data:
   redis_data:
+  rabbitmq_data:
 
 networks:
   eventflow-network:
