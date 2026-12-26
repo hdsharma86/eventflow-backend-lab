@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'rabbitmq' => [
+        'host' => env('RABBITMQ_HOST', 'rabbitmq'),
+        'port' => env('RABBITMQ_PORT', 5672),
+        'user' => env('RABBITMQ_USER'),
+        'password' => env('RABBITMQ_PASSWORD'),
+        'vhost' => env('RABBITMQ_VHOST', 'eventflow'),
+        'management_port' => env('RABBITMQ_MANAGEMENT_PORT', 15672),
+    ],
+
 ];

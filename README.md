@@ -79,3 +79,109 @@ flowchart TD
     K --> L
     K --> M
 ```
+
+
+
+## RabbitMQ Lab
+
+An interactive messaging and reliability laboratory built using
+Laravel, Vue.js, RabbitMQ, Redis and Docker.
+
+The lab combines native AMQP programming with an interactive
+monitoring dashboard to demonstrate distributed messaging
+and asynchronous processing patterns.
+
+### Native RabbitMQ Implementation
+
+- AMQP connections and channels
+- Message producers and consumers
+- Virtual hosts
+- Durable and temporary queues
+- Direct, fanout, topic and headers exchanges
+- Routing keys and bindings
+- Manual acknowledgements
+- Consumer prefetch
+- Horizontal worker scaling
+- Publisher confirms
+- Mandatory publishing
+- Dead-letter exchanges and queues
+- Retry mechanisms
+- Redis-backed idempotency
+- Consumer failure and recovery
+- Message prioritization
+- RPC request-response pattern
+
+### Interactive Dashboard
+
+- Broker health and connectivity
+- Exchange explorer
+- Queue monitoring
+- Binding explorer
+- Message publishing playground
+- Consumer monitoring
+- Message rate statistics
+- Live architecture and topology explorer
+
+### Reliability Experiments
+
+| Experiment | Learning Objective |
+|---|---|
+| Acknowledgement | Understand ACK, NACK and message requeueing |
+| Dead Letter | Handle rejected and expired messages |
+| Retry | Recover from temporary processing failures |
+| Idempotency | Prevent duplicate business operations |
+| Consumer Recovery | Recover unacknowledged messages |
+| Message Priority | Compare FIFO and priority-based delivery |
+
+### Message Flow
+
+```mermaid
+flowchart TD
+    A[Laravel Producer] --> B[RabbitMQ Exchange]
+    B -->|Routing Key| C[Orders Queue]
+    B -->|Routing Key| D[Payments Queue]
+    B -->|Routing Key| E[Notifications Queue]
+    C --> F[Order Consumer]
+    D --> G[Payment Consumer]
+    E --> H[Notification Consumer]
+    F --> I[Acknowledgement]
+    G --> I
+    H --> I
+```
+
+### Automated Integration Testing
+
+The RabbitMQ integration suite communicates with real Docker
+services and validates broker connectivity, message delivery,
+reliability behaviour and REST API integration.
+
+Latest local test results:
+
+- Tests: 16 passed
+- Assertions: 55
+- Execution time: 8.09 seconds
+
+Run the integration tests:
+
+```bash
+docker compose exec app php artisan test --filter=RabbitMQLabIntegrationTest
+```
+
+### Engineering Concepts
+
+- Asynchronous processing
+- Service decoupling
+- Distributed messaging
+- Horizontal scalability
+- Fault tolerance
+- At-least-once delivery patterns
+- Eventual consistency
+- Idempotent message processing
+- Infrastructure observability
+
+### Implementation Scope
+
+This laboratory is designed for backend engineering education,
+hands-on experimentation and technical interview preparation.
+It demonstrates messaging patterns in a local Docker environment
+rather than claiming to be a production-ready RabbitMQ cluster.

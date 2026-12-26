@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use RuntimeException;
 use Throwable;
+use Illuminate\Support\Facades\Http;
 
 class SystemHealthService
 {
@@ -24,6 +25,8 @@ class SystemHealthService
                 'redis' => $this->checkRedis(),
                 'rabbitmq' => $this->checkRabbitMQ(),
                 'kafka' => $this->checkKafka(),
+                'docker' => $this->checkDocker(),
+                'node' => $this->checkNode(),
             ],
 
             'checked_at' => now()->toIso8601String(),
@@ -89,15 +92,52 @@ class SystemHealthService
      */
     private function checkRabbitMQ(): array
     {
-        return $this->notConfigured();
-    }
+        return $this->checkConnection(function () {
+            $host = config('services.rabbitmq.host');
+            $port = config('services.rabbitmq.management_port');
 
+            $response = Http::withBasicAuth(
+                config('services.rabbitmq.user'),
+                config('services.rabbitmq.password')
+            )
+                ->connectTimeout(2)
+                ->timeout(3)
+                ->get(
+                    "http://{$host}:{$port}/api/health/checks/ready-to-serve-clients"
+                );
+
+            $response->throw();
+
+            return $response->json('status') === 'ok';
+        });
+    }
     /**
      * Kafka connectivity will be implemented later.
      */
     private function checkKafka(): array
     {
         return $this->notConfigured();
+    }
+
+    private function checkNode(): array
+    {
+        return $this->checkConnection(function () {
+            $response = Http::connectTimeout(2)
+                ->timeout(3)
+                ->get('http://node:5173/@vite/client');
+
+            return $response->successful();
+        });
+    }
+
+    private function checkDocker(): array
+    {
+        return [
+            'status' => file_exists('/.dockerenv')
+                ? 'online'
+                : 'unknown',
+            'latency_ms' => null,
+        ];
     }
 
     /**
