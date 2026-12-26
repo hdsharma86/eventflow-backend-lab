@@ -13,6 +13,7 @@ import {
 const Dashboard = () => import('../pages/Dashboard.vue');
 const Placeholder = () => import('../pages/Placeholder.vue');
 const RedisLab = () => import('../pages/RedisLab.vue');
+const RabbitMQLab = () => import('../pages/RabbitMQLab.vue');
 
 /*
 |--------------------------------------------------------------------------
@@ -93,21 +94,11 @@ const routes = [
     {
         path: '/rabbitmq',
         name: 'rabbitmq',
-        component: Placeholder,
+        component: RabbitMQLab,
         meta: {
             title: 'RabbitMQ Lab',
             description:
-                'Explore message queues and asynchronous background processing.',
-            features: [
-                'Message publishing and consumption',
-                'Exchanges, queues and bindings',
-                'Direct, topic and fanout exchanges',
-                'Background job processing',
-                'Message acknowledgements',
-                'Retry and failure handling',
-                'Dead-letter queues',
-                'Queue monitoring',
-            ],
+                'Explore message queues, exchange routing and messaging reliability.',
         },
     },
     {

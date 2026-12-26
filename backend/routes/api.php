@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\SystemHealthController;
 use App\Http\Controllers\Api\V1\RedisLabController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\RabbitMQLabController;
 
 Route::prefix('v1')->group(function () {
 
@@ -62,5 +63,78 @@ Route::prefix('v1')->group(function () {
             Route::delete('/keys/{key}', 'destroy')
                 ->where('key', '[a-zA-Z0-9:_-]{1,150}')
                 ->name('keys.destroy');
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | RabbitMQ Lab Routes
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('rabbitmq')
+        ->controller(RabbitMQLabController::class)
+        ->group(function () {
+
+            // Dashboard
+            Route::get('/dashboard', 'dashboard');
+
+            // Exchanges
+            Route::get('/exchanges', 'exchanges');
+            Route::get('/exchanges/types', 'exchangeTypes');
+            Route::get('/exchanges/details', 'exchangeDetails');
+            Route::post('/exchanges', 'storeExchange');
+
+            // Queues
+            Route::get('/queues', 'queues');
+            Route::get('/queues/{name}', 'queueDetails');
+            Route::post('/queues', 'storeQueue');
+
+            // Bindings
+            Route::post('/bindings', 'storeBinding');
+
+            // Message operations
+            Route::post(
+                '/queues/{name}/inspect',
+                'inspectMessages'
+            );
+
+            Route::post(
+                '/reliability/acknowledgement',
+                [RabbitMQLabController::class, 'runAcknowledgement']
+            );
+
+            Route::get(
+                '/consumers',
+                [RabbitMQLabController::class, 'consumers']
+            );
+            Route::post(
+                '/reliability/dead-letter',
+                [RabbitMQLabController::class, 'runDeadLetter']
+            );
+            Route::post(
+                '/reliability/retry',
+                [RabbitMQLabController::class, 'runRetry']
+            );
+
+            Route::post(
+                '/reliability/idempotency',
+                [RabbitMQLabController::class, 'runIdempotency']
+            );
+
+            Route::post(
+                '/reliability/recovery',
+                [RabbitMQLabController::class, 'runRecovery']
+            );
+
+            Route::post(
+                '/reliability/priority',
+                [RabbitMQLabController::class, 'runPriority']
+            );
+
+            Route::get(
+                '/topology',
+                [RabbitMQLabController::class, 'topology']
+            );
+            Route::post('/publish', 'publish');
         });
 });
