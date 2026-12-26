@@ -195,7 +195,30 @@ services:
       timeout: 15s
       retries: 5
       start_period: 30s
+    # Kafka Management UI
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
 
+    container_name: eventflow-kafka-ui
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      KAFKA_CLUSTERS_0_NAME: eventflow
+
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+      KAFKA_CLUSTERS_0_READONLY: "true"
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+    networks:
+      - eventflow-network
 volumes:
   mysql_data:
   redis_data:
