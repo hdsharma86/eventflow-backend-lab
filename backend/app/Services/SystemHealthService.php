@@ -116,7 +116,32 @@ class SystemHealthService
      */
     private function checkKafka(): array
     {
-        return $this->notConfigured();
+        return $this->checkConnection(function () {
+            $host = config('kafka.host', 'kafka');
+
+            $port = (int) config('kafka.port', 29092);
+
+            $timeout = (float) config(
+                'kafka.connection_timeout',
+                3
+            );
+
+            $connection = @fsockopen(
+                $host,
+                $port,
+                $errorCode,
+                $errorMessage,
+                $timeout
+            );
+
+            if ($connection === false) {
+                throw new RuntimeException(
+                    "Kafka connection failed: {$errorMessage}"
+                );
+            }
+
+            fclose($connection);
+        });
     }
 
     private function checkNode(): array
@@ -148,8 +173,13 @@ class SystemHealthService
         $startedAt = hrtime(true);
 
         try {
-            $callback();
+            $result = $callback();
 
+            if ($result === false) {
+                throw new RuntimeException(
+                    'Service connectivity check failed.'
+                );
+            }
             return [
                 'status' => 'connected',
                 'latency_ms' => $this->elapsedMilliseconds(
